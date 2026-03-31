@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Login e Cadastro</title>
+
+<style>
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 320px;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #4facfe;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+button:hover {
+    background: #007bff;
+}
+
+.link {
+    color: blue;
+    cursor: pointer;
+    margin-top: 10px;
+    display: block;
+    text-decoration: underline;
+}
+p {
+    margin-top: 10px;
+    font-weight: bold;
+}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+    <h2>Login</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <span class="link" onclick="mostrarCadastro()">Criar conta</span>
+    <p id="msg"></p>
+</div>
+
+<!-- CADASTRO -->
+<div class="container" id="cadastroBox" style="display:none;">
+    <h2>Cadastro</h2>
+    <input type="text" id="nome" placeholder="Nome">
+    <input type="email" id="emailCadastro" placeholder="Email">
+    <input type="password" id="senhaCadastro" placeholder="Senha">
+    <button onclick="cadastrar()">Cadastrar</button>
+    <span class="link" onclick="mostrarLogin()">Voltar para login</span>
+    <p id="msgCadastro"></p>
+</div>
+
+<script>
+// Mostrar caixas
+function mostrarCadastro() {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("cadastroBox").style.display = "block";
+}
+
+function mostrarLogin() {
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("cadastroBox").style.display = "none";
+}
+
+// LOGIN
+function login() {
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+
+    fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, senha })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const msg = document.getElementById("msg");
+        msg.innerText = data.mensagem;
+        msg.style.color = data.mensagem.toLowerCase().includes("ok") ? "green" : "red";
+    })
+    .catch(err => {
+        const msg = document.getElementById("msg");
+        msg.innerText = "Erro na conexão com o servidor.";
+        msg.style.color = "red";
+    });
+}
+
+// CADASTRO
+function cadastrar() {
+    const nome = document.getElementById("nome").value;
+    const email = document.getElementById("emailCadastro").value;
+    const senha = document.getElementById("senhaCadastro").value;
+
+    fetch("http://localhost:3000/cadastro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, email, senha })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const msg = document.getElementById("msgCadastro");
+        msg.innerText = data.mensagem;
+
+        if (data.mensagem.toLowerCase().includes("sucesso")) {
+            msg.style.color = "green";
+            document.getElementById("nome").value = "";
+            document.getElementById("emailCadastro").value = "";
+            document.getElementById("senhaCadastro").value = "";
+
+            setTimeout(mostrarLogin, 2000);
+        } else {
+            msg.style.color = "red";
+        }
+    })
+    .catch(err => {
+        const msg = document.getElementById("msgCadastro");
+        msg.innerText = "Erro na conexão com o servidor.";
+        msg.style.color = "red";
+    });
+}
+</script>
+
+</body>
+</html>
